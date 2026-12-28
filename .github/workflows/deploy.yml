@@ -1,0 +1,69 @@
+# Tests every push to main, then publishes the web app to GitHub Pages. Setup: docs/setup.md, section 5.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer run cancels an older one, so a slow old build can never be published over a newer one.
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: |
+            web/package-lock.json
+            gas/package-lock.json
+      - run: npm --prefix web ci
+      - run: npm --prefix gas ci
+      - run: npm --prefix web test -- --run
+      - run: npm --prefix gas test -- --run
+      - run: npm --prefix web run lint
+
+  build:
+    needs: test
+    # Until both variables are set there is nothing to publish, so only the tests run.
+    if: github.ref == 'refs/heads/main' && vars.VITE_GOOGLE_CLIENT_ID != '' && vars.VITE_GAS_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm --prefix web ci
+      - run: npm --prefix web run build
+        env:
+          VITE_BASE: /${{ github.event.repository.name }}/
+          # Public identifiers, not secrets: they end up in the published files.
+          VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
+          VITE_GAS_URL: ${{ vars.VITE_GAS_URL }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

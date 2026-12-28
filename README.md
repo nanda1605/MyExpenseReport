@@ -1,2 +1,2 @@
-# MyExpenseReport
-MyExpenseReport - public
+# ExpenseReport
+ExpenseReport Application

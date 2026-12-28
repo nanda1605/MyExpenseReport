@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Semantic colour tokens as RGB channels, so Tailwind opacity modifiers work. */
+:root {
+  --bg: 248 250 252;
+  --fg: 15 23 42;
+  --surface: 255 255 255;
+  --expense: 185 28 28;
+  --income: 29 78 216;
+  --accent: 15 118 110;
+  --muted: 71 85 105;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: 15 23 42;
+  --fg: 241 245 249;
+  --surface: 30 41 59;
+  --expense: 248 113 113;
+  --income: 96 165 250;
+  --accent: 45 212 191;
+  --muted: 148 163 184;
+  color-scheme: dark;
+}
+
+@layer base {
+  body {
+    @apply bg-bg text-fg;
+  }
+}

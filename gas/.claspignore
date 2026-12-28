@@ -1,0 +1,6 @@
+**/*.test.js
+package.json
+package-lock.json
+node_modules/**
+vitest.config.mjs
+test/**
