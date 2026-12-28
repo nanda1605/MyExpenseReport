@@ -164,3 +164,19 @@ it('moves an edited row on when the tabs are next used', async () => {
   expect(notes()).toEqual(['LIDL']);
   expect(tab(TODO)).toHaveTextContent('(0)');
 });
+
+it('lists the categories to choose from alphabetically', async () => {
+  const before = CATEGORIES.splice(0, CATEGORIES.length,
+    { id: 'zoo', name: 'Zoo', type: 'expense', icon: '', color: '#111111', order: 0, archived: false },
+    { id: 'food', name: 'Food', type: 'expense', icon: '', color: '#111111', order: 1, archived: false },
+    { id: 'baecker', name: 'Bäcker', type: 'expense', icon: '', color: '#111111', order: 2, archived: false },
+  );
+  try {
+    await preview();
+    const names = (box: HTMLElement) => within(box).getAllByRole('option').map((o) => o.textContent).slice(1);
+    expect(names(within(items()[0]).getByRole('combobox', { name: 'Category' }))).toEqual(['Bäcker', 'Food', 'Zoo']);
+    expect(names(screen.getByRole('combobox', { name: 'Category for selected rows' }))).toEqual(['Bäcker', 'Food', 'Zoo']);
+  } finally {
+    CATEGORIES.splice(0, CATEGORIES.length, ...before);
+  }
+});

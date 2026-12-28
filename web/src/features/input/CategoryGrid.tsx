@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useCategories } from '../../data/useReferenceData';
 import { useData } from '../../data/useData';
+import { byName } from '../../domain/byName';
 import type { Category } from '../../domain/types';
 
 interface Props {
@@ -28,7 +29,7 @@ export function CategoryGrid({ type, selected, onSelect, editTile }: Props) {
     <div role="group" aria-label="Category" className="grid max-h-[40dvh] grid-cols-3 gap-2 overflow-y-auto">
       {data
         .filter((category) => category.type === type && !category.archived)
-        .sort((a, b) => a.order - b.order)
+        .sort(byName)
         .map(({ id, name, icon, color }) => (
           <button
             key={id}

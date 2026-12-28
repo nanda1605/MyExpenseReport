@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { byName } from '../../domain/byName';
 import type { Category } from '../../domain/types';
 import { isDay } from '../../lib/dates';
 import { formatAmount, parseLocaleAmount } from '../../lib/money';
@@ -12,7 +13,7 @@ export function CategoryOptions({ categories, type, current }: { categories: Cat
       {categories
         // An archived category is offered only to a row that already has it.
         .filter((c) => c.type === type && (!c.archived || c.id === current))
-        .sort((a, b) => a.order - b.order)
+        .sort(byName)
         .map((c) => (
           <option key={c.id} value={c.id}>
             {c.name}

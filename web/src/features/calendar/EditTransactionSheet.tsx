@@ -2,7 +2,8 @@ import { type FormEvent, type RefObject, useEffect, useState } from 'react';
 import type { TransactionPatch } from '../../data/offlineQueue';
 import type { Transaction } from '../../domain/transaction';
 import { isDay } from '../../lib/dates';
-import { parseLocaleAmount } from '../../lib/money';
+import { parseSum } from '../../lib/money';
+import { AmountField } from '../../ui/AmountField';
 import { CategoryGrid } from '../input/CategoryGrid';
 import { bare } from './amounts';
 import { useModalFocus } from './useModalFocus';
@@ -38,7 +39,7 @@ export function EditTransactionSheet({ transaction, returnTo, onSave, onDelete, 
     return () => window.removeEventListener('keydown', close);
   }, [onClose]);
 
-  const cents = parseLocaleAmount(amount);
+  const cents = parseSum(amount);
   const complete = isDay(date) && cents !== null && cents > 0 && category !== null;
 
   const submit = (event: FormEvent) => {
@@ -86,10 +87,7 @@ export function EditTransactionSheet({ transaction, returnTo, onSave, onDelete, 
           <span>Date</span>
           <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={FIELD} />
         </label>
-        <label className="flex flex-col gap-1">
-          <span>Amount (€)</span>
-          <input type="text" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} className={FIELD} />
-        </label>
+        <AmountField label="Amount (€)" value={amount} onChange={setAmount} className="bg-bg" />
         <label className="flex flex-col gap-1">
           <span>Note</span>
           <input type="text" maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} className={FIELD} />

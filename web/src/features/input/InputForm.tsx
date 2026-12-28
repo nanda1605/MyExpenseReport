@@ -2,7 +2,8 @@ import { type FormEvent, useState } from 'react';
 import { useCategories } from '../../data/useReferenceData';
 import { type NewTransaction, useAddTransaction } from '../../data/useTransactions';
 import { isDay, todayLocal } from '../../lib/dates';
-import { formatAmount, formatEUR, parseLocaleAmount } from '../../lib/money';
+import { formatAmount, formatEUR, parseSum } from '../../lib/money';
+import { AmountField } from '../../ui/AmountField';
 import { Toast } from '../../ui/Toast';
 import { CategoryGrid } from './CategoryGrid';
 import { DateStepper } from './DateStepper';
@@ -41,7 +42,7 @@ export function InputForm({ defaultDate }: { defaultDate?: string }) {
   };
   const { toast, error: undoError, offer, retract } = useUndo();
 
-  const cents = parseLocaleAmount(amount);
+  const cents = parseSum(amount);
   const amountOk = cents !== null && cents > 0;
   // Nothing is said about a form nobody has started on.
   const started = amount !== '' || category !== null;
@@ -131,19 +132,7 @@ export function InputForm({ defaultDate }: { defaultDate?: string }) {
           </ul>
         )}
       </div>
-      <label className="flex flex-col gap-1">
-        <span>Amount</span>
-        <span className="flex min-h-11 items-center gap-2 rounded border border-muted bg-surface px-3">
-          <span>€</span>
-          <input
-            type="text"
-            inputMode="decimal"
-            value={amount}
-            onChange={(event) => setAmount(event.target.value)}
-            className="min-w-0 flex-1 bg-transparent text-xl"
-          />
-        </span>
-      </label>
+      <AmountField label="Amount" prefix="€" value={amount} onChange={setAmount} className="bg-surface text-xl" />
       <CategoryGrid type={type} selected={category} onSelect={setCategory} editTile />
       {[refused, undoError, problem].map(
         (message) =>

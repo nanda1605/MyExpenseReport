@@ -33,6 +33,18 @@ export function fromCents(cents: number): number {
   return cents / 100;
 }
 
+// An amount, or several joined by "+", added up. A plus still open at the end is passed over.
+export function parseSum(s: string): number | null {
+  let total = 0;
+  for (const part of s.trim().replace(/\+$/, '').split('+')) {
+    // No signs: every part is an amount of its own.
+    const cents = /^\d/.test(part.trim()) ? parseLocaleAmount(part) : null;
+    if (cents === null) return null;
+    total += cents;
+  }
+  return Number.isSafeInteger(total) ? total : null;
+}
+
 const plain = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 // Without the currency, for an amount field: parseLocaleAmount reads it back.

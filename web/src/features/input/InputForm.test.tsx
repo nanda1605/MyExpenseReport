@@ -24,8 +24,8 @@ const category = (id: string, name: string, change: Partial<Category> = {}): Cat
 });
 
 const CATEGORIES = [
-  category('groceries', 'Groceries', { order: 1 }),
-  category('food', 'Food', { order: 0 }),
+  category('groceries', 'Groceries', { order: 0 }),
+  category('food', 'Food', { order: 1 }),
   category('old', 'Old', { archived: true }),
   category('salary', 'Salary', { type: 'income' }),
 ];
