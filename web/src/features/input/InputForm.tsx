@@ -1,4 +1,5 @@
 import { type FormEvent, useState } from 'react';
+import { useKeep, useKept } from '../../app/drafts';
 import { useCategories } from '../../data/useReferenceData';
 import { type NewTransaction, useAddTransaction } from '../../data/useTransactions';
 import { isDay, todayLocal } from '../../lib/dates';
@@ -15,15 +16,27 @@ const TYPES = [
   { value: 'income', label: 'Income' },
 ] as const;
 
+interface Draft {
+  type: NewTransaction['type'];
+  date: string;
+  note: string;
+  amount: string;
+  category: string | null;
+}
+
 // The longest note the server accepts.
 const MAX_NOTE = 1000;
 
 export function InputForm({ defaultDate }: { defaultDate?: string }) {
-  const [type, setType] = useState<NewTransaction['type']>('expense');
-  const [date, setDate] = useState(() => (defaultDate && isDay(defaultDate) ? defaultDate : todayLocal()));
-  const [note, setNote] = useState('');
-  const [amount, setAmount] = useState('');
-  const [category, setCategory] = useState<string | null>(null);
+  const kept = useKept<Draft>('input');
+  // A date asked for, as by the calendar's "+", starts afresh unless it is the draft's own.
+  const draft = defaultDate && defaultDate !== kept?.date ? undefined : kept;
+  const [type, setType] = useState<NewTransaction['type']>(draft?.type ?? 'expense');
+  const [date, setDate] = useState(() => draft?.date ?? (defaultDate && isDay(defaultDate) ? defaultDate : todayLocal()));
+  const [note, setNote] = useState(draft?.note ?? '');
+  const [amount, setAmount] = useState(draft?.amount ?? '');
+  const [category, setCategory] = useState<string | null>(draft?.category ?? null);
+  useKeep<Draft>('input', { type, date, note, amount, category });
   const [refused, setRefused] = useState<string | null>(null);
   const { mutateAsync } = useAddTransaction();
   const { data: categories } = useCategories();
@@ -98,8 +111,8 @@ export function InputForm({ defaultDate }: { defaultDate?: string }) {
           if (!event.currentTarget.contains(event.relatedTarget)) setSuggesting(false);
         }}
       >
-        <label className="flex flex-col gap-1">
-          <span>Note</span>
+        <label className="flex items-center gap-2">
+          <span className="w-16 shrink-0">Note</span>
           <input
             type="text"
             value={note}
@@ -109,7 +122,7 @@ export function InputForm({ defaultDate }: { defaultDate?: string }) {
               setNote(event.target.value);
               setSuggesting(true);
             }}
-            className="min-h-11 rounded border border-muted bg-surface px-3"
+            className="min-h-11 min-w-0 flex-1 rounded border border-muted bg-surface px-3"
           />
         </label>
         {suggestions.length > 0 && (
@@ -132,7 +145,7 @@ export function InputForm({ defaultDate }: { defaultDate?: string }) {
           </ul>
         )}
       </div>
-      <AmountField label="Amount" prefix="€" value={amount} onChange={setAmount} className="bg-surface text-xl" />
+      <AmountField inline label="Amount" prefix="€" value={amount} onChange={setAmount} className="bg-surface text-xl" />
       <CategoryGrid type={type} selected={category} onSelect={setCategory} editTile />
       {[refused, undoError, problem].map(
         (message) =>

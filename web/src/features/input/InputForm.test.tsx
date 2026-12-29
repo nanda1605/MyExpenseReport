@@ -76,12 +76,12 @@ it('swaps the category grid with the Expense | Income toggle', async () => {
 
 it('steps the date by a day and shows the weekday', async () => {
   open(server(), { date: '2026-03-01' });
-  expect(await screen.findByText('Sunday')).toBeInTheDocument();
+  expect(await screen.findByText('(Sunday)')).toBeInTheDocument();
   expect(date()).toHaveAttribute('type', 'date');
 
   await userEvent.click(screen.getByRole('button', { name: 'Previous day' }));
   expect(date()).toHaveValue('2026-02-28');
-  expect(screen.getByText('Saturday')).toBeInTheDocument();
+  expect(screen.getByText('(Saturday)')).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Next day' }));
   await userEvent.click(screen.getByRole('button', { name: 'Next day' }));
   expect(date()).toHaveValue('2026-03-02');

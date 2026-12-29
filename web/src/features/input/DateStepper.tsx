@@ -23,19 +23,17 @@ export function DateStepper({ value, onChange }: { value: string; onChange(date:
   );
 
   return (
-    <div>
-      <div className="flex items-center gap-2">
-        {arrow(-1, 'Previous day', '‹')}
-        <input
-          type="date"
-          aria-label="Date"
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          className="min-h-11 flex-1 rounded border border-muted bg-surface px-3"
-        />
-        {arrow(1, 'Next day', '›')}
-      </div>
-      <p className="text-center text-sm text-muted">{valid ? weekday.format(parseLocalDate(value)) : ' '}</p>
+    <div className="flex items-center gap-2">
+      {arrow(-1, 'Previous day', '‹')}
+      <input
+        type="date"
+        aria-label="Date"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className="min-h-11 min-w-0 flex-1 rounded border border-muted bg-surface px-2"
+      />
+      {valid && <span className="text-sm text-muted">({weekday.format(parseLocalDate(value))})</span>}
+      {arrow(1, 'Next day', '›')}
     </div>
   );
 }

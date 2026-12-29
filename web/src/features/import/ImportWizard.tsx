@@ -1,6 +1,7 @@
 // Upload → columns → preview → confirm. A PDF has no columns, so it goes straight to the preview.
 import { type ChangeEvent, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useKeep, useKept } from '../../app/drafts';
 import { useAuth } from '../../auth/useAuth';
 import { useData } from '../../data/useData';
 import { usePendingImport } from '../../data/useImportActions';
@@ -37,6 +38,17 @@ function decode(bytes: ArrayBuffer): string {
   }
 }
 
+// The file read, and what has been chosen for it.
+interface Draft {
+  statement: Statement | null;
+  mapping: Partial<ColumnMapping>;
+  negativeIsExpense: boolean;
+  remember: boolean;
+  step: 'mapping' | 'preview';
+  items: Item[];
+  itemsFor: string;
+}
+
 const link = 'min-h-11 self-start text-accent';
 
 export default function ImportWizard() {
@@ -47,16 +59,18 @@ export default function ImportWizard() {
   const categories = useCategories();
   const rules = useRules();
 
-  const [statement, setStatement] = useState<Statement | null>(null);
-  const [mapping, setMapping] = useState<Partial<ColumnMapping>>({});
-  const [negativeIsExpense, setNegativeIsExpense] = useState(true);
-  const [remember, setRemember] = useState(true);
-  const [step, setStep] = useState<'mapping' | 'preview'>('mapping');
+  const kept = useKept<Draft>('import');
+  const [statement, setStatement] = useState<Statement | null>(kept?.statement ?? null);
+  const [mapping, setMapping] = useState<Partial<ColumnMapping>>(kept?.mapping ?? {});
+  const [negativeIsExpense, setNegativeIsExpense] = useState(kept?.negativeIsExpense ?? true);
+  const [remember, setRemember] = useState(kept?.remember ?? true);
+  const [step, setStep] = useState<'mapping' | 'preview'>(kept?.step ?? 'mapping');
   const { pending, sending, send, retry, clear } = usePendingImport();
   const online = useOnline();
-  const [items, setItems] = useState<Item[]>([]);
+  const [items, setItems] = useState<Item[]>(kept?.items ?? []);
   // The columns `items` was read with: other columns mean other rows, and the edits are dropped.
-  const [itemsFor, setItemsFor] = useState('');
+  const [itemsFor, setItemsFor] = useState(kept?.itemsFor ?? '');
+  useKeep<Draft>('import', { statement, mapping, negativeIsExpense, remember, step, items, itemsFor });
   const [fileError, setFileError] = useState<string | null>(null);
   const [reading, setReading] = useState(false);
   const csv = statement?.kind === 'csv' ? statement : null;

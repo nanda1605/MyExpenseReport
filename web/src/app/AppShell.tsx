@@ -1,14 +1,16 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet } from 'react-router-dom';
 import { GoogleButton } from '../auth/GoogleButton';
 import { useAuth } from '../auth/useAuth';
+import { DraftKeeper } from './DraftKeeper';
 import { SyncBadge } from '../ui/SyncBadge';
+import { TabIcon, type TabIconName } from '../ui/TabIcon';
 
-const TABS = [
-  { to: '/', label: 'Input' },
-  { to: '/calendar', label: 'Calendar' },
-  { to: '/report', label: 'Report' },
-  { to: '/budget', label: 'Budget' },
-  { to: '/other', label: 'Other' },
+const TABS: { to: string; label: string; icon: TabIconName }[] = [
+  { to: '/', label: 'Input', icon: 'input' },
+  { to: '/calendar', label: 'Calendar', icon: 'calendar' },
+  { to: '/report', label: 'Report', icon: 'report' },
+  { to: '/budget', label: 'Budget', icon: 'budget' },
+  { to: '/other', label: 'Other', icon: 'other' },
 ];
 
 function FullScreen({ title, children }: { title: string; children?: React.ReactNode }) {
@@ -56,10 +58,9 @@ export function AppShell() {
     <div className="flex min-h-dvh flex-col">
       <header className="flex items-center justify-between gap-2 bg-surface px-4 py-1">
         <span className="truncate">{user.displayName}</span>
-        <span className="ml-auto">
+        <span className="ml-auto flex min-h-11 items-center">
           <SyncBadge />
         </span>
-        <Action onClick={signOut}>Sign out</Action>
       </header>
       {error && (
         <p role="alert" className="px-4 py-2">
@@ -73,24 +74,30 @@ export function AppShell() {
         </div>
       )}
       {status === 'expired' && (
-        <div className="flex flex-col items-center gap-2 px-4 py-2">
+        <div className="flex items-center justify-between gap-2 px-4 py-2">
           <p role="status">Sign in again to save changes.</p>
-          <GoogleButton />
+          <Link to="/other" aria-label="Sign in under Other" className="flex min-h-11 items-center px-3 font-medium text-accent">
+            Other ›
+          </Link>
         </div>
       )}
       <main className="flex-1 p-4">
-        <Outlet />
+        {/* Another account starts with nothing of this one's. */}
+        <DraftKeeper key={user.email}>
+          <Outlet />
+        </DraftKeeper>
       </main>
       <nav aria-label="Main" className="sticky bottom-0 flex bg-surface pb-[env(safe-area-inset-bottom)]">
-        {TABS.map(({ to, label }) => (
+        {TABS.map(({ to, label, icon }) => (
           <NavLink
             key={to}
             to={to}
             end={to === '/'}
             className={({ isActive }) =>
-              `flex min-h-12 flex-1 items-center justify-center text-sm ${isActive ? 'font-semibold text-accent' : 'text-muted'}`
+              `flex min-h-16 flex-1 flex-col items-center justify-center gap-1 text-sm ${isActive ? 'font-semibold text-accent' : 'text-muted'}`
             }
           >
+            <TabIcon name={icon} />
             {label}
           </NavLink>
         ))}

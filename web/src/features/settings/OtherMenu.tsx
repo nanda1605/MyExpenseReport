@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { GoogleButton } from '../../auth/GoogleButton';
 import { useAuth } from '../../auth/useAuth';
 
 const ENTRIES = [
@@ -11,7 +12,7 @@ const ENTRIES = [
 ];
 
 export function OtherMenu() {
-  const { user } = useAuth();
+  const { status, user, signOut } = useAuth();
   const isOwner = user?.role === 'owner';
 
   return (
@@ -26,6 +27,13 @@ export function OtherMenu() {
           </li>
         ))}
       </ul>
+      {/* The only place in the app to sign in or out. */}
+      <div className="mt-4 flex flex-col items-center gap-2">
+        {status === 'expired' && <GoogleButton />}
+        <button type="button" onClick={signOut} className="min-h-12 w-full rounded-lg bg-surface px-4 font-medium text-accent">
+          Sign out
+        </button>
+      </div>
     </>
   );
 }

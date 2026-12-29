@@ -7,11 +7,12 @@ interface Props {
   onChange(value: string): void;
   className: string; // of the box around the input
   prefix?: string;
+  inline?: boolean; // the label beside the field, not above it
 }
 
 // An amount, or several to add up, such as 12,50+3. The plus has a button of its own, as the number
 // pad of an iPhone has none.
-export function AmountField({ label, value, onChange, className, prefix }: Props) {
+export function AmountField({ label, value, onChange, className, prefix, inline }: Props) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const total = value.includes('+') ? parseSum(value) : null;
@@ -26,8 +27,13 @@ export function AmountField({ label, value, onChange, className, prefix }: Props
 
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id}>{label}</label>
-      <div className="flex gap-2">
+      {!inline && <label htmlFor={id}>{label}</label>}
+      <div className="flex items-center gap-2">
+        {inline && (
+          <label htmlFor={id} className="w-16 shrink-0">
+            {label}
+          </label>
+        )}
         <div className={`flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded border border-muted px-3 ${className}`}>
           {prefix && <span aria-hidden="true">{prefix}</span>}
           <input
@@ -51,7 +57,8 @@ export function AmountField({ label, value, onChange, className, prefix }: Props
           +
         </button>
       </div>
-      {total !== null && <p className="text-muted">= {formatEUR(total)}</p>}
+      {/* Under the field, past a label that stands beside it. */}
+      {total !== null && <p className={`text-muted ${inline ? 'pl-[4.5rem]' : ''}`}>= {formatEUR(total)}</p>}
     </div>
   );
 }
