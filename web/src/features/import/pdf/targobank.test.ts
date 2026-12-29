@@ -182,3 +182,54 @@ it('hands over what it leaves out, with the reason', () => {
   expect(leftOut(account).map(([, why]) => why)).toContain('Move between own accounts');
   expect(leftOut(account).map(([, why]) => why)).toContain('PayPal, imported from its own CSV');
 });
+
+describe('other forms of the current account statement', () => {
+  // Statements up to May 2026 print the dates of the entries without a closing dot.
+  const older = account.replace(/(\d{2}\.\d{2})\. (MO|DI|MI|DO|FR|SA|SO) /g, '$1 $2 ');
+
+  it('reads dates without a closing dot', () => {
+    expect(older).not.toBe(account);
+    expect(rows(older)).toEqual(rows(account));
+    expect(leftOut(older)).toEqual(leftOut(account));
+  });
+
+  // A change of a transfer limit is printed like an entry, with the unchanged balance alone.
+  const before = '08.07. MI ÜBERWEISUNG TARGO OLB 100,00 402,92';
+  const notice = '08.07. MI Änderung des Tageslimits für Überweisungen 502,92\nNeues Tageslimit: 10.000,00 EUR';
+
+  it('passes over a notice that moves no money, and keeps it out of the entry above', () => {
+    const noticed = account.replace(before, `${notice}\n${before}`);
+    expect(noticed).not.toBe(account);
+    expect(rows(noticed)).toEqual(rows(account));
+    expect(leftOut(noticed)).toEqual(leftOut(account));
+  });
+
+  // A card hold is announced with its amount, and booked for real later.
+  it("passes over a reserved amount that has not moved the balance", () => {
+    const reserved = account.replace(before, `08.07. MI RESERV. BETRAG POS EUR 15,00 502,92\nAUTORISIERUNGSNR 000000\n${before}`);
+    expect(rows(reserved)).toEqual(rows(account));
+    expect(leftOut(reserved)).toEqual(leftOut(account));
+  });
+
+  // Two bookings whose balance column is lost, each as large as the balance. They cancel out, so the
+  // closing balance would still agree.
+  it('refuses lines with one amount, the balance, that are not a known notice', () => {
+    const lost = account.replace(before, `08.07. MI SEPA LASTSCHRIFT 502,92\n08.07. MI GUTSCHRIFT 502,92\n${before}`);
+    expect(() => read(lost)).toThrow('cannot be read');
+  });
+
+  // As the bank words its notices: changed transfer limits, and the overdraft interest rates.
+  it.each([
+    'Änderung des Betragslimits pro Überweisung oder',
+    'Auftrag zur Änderung des Tageslimits für',
+    'SOLLZINSSÄTZE: FÜR VEREINBARTE DISPOSITIONSKREDITE',
+  ])('passes over the notice "%s"', (label) => {
+    const noticed = account.replace(before, `08.07. MI ${label} 502,92\n${before}`);
+    expect(rows(noticed)).toEqual(rows(account));
+  });
+
+  it('refuses a dated line with one amount that is not the balance', () => {
+    const odd = account.replace(before, `${notice.replace('502,92', '12,00')}\n${before}`);
+    expect(() => read(odd)).toThrow('cannot be read');
+  });
+});

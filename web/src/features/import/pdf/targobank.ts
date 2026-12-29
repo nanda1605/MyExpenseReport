@@ -88,11 +88,17 @@ const card: BankProfile = {
 
 // ---- Current account ------------------------------------------------------------------------
 
-// Booking date, weekday, kind of booking, amount, balance after it.
-const ACCOUNT_ENTRY = new RegExp(String.raw`(\d{2})\.(\d{2})\. (?:MO|DI|MI|DO|FR|SA|SO) (.+?) (${AMOUNT}) (${AMOUNT})$`);
+// Booking date, weekday, kind of booking, amount, balance after it. Statements up to May 2026 print the
+// date without its closing dot.
+const ACCOUNT_ENTRY = new RegExp(String.raw`(\d{2})\.(\d{2})\.? (?:MO|DI|MI|DO|FR|SA|SO) (.+?) (${AMOUNT}) (${AMOUNT})$`);
 
 // Every line starting like this is an entry or a balance.
-const ACCOUNT_DATE = /\d{2}\.\d{2}\. (MO|DI|MI|DO|FR|SA|SO) /;
+const ACCOUNT_DATE = /\d{2}\.\d{2}\.? (MO|DI|MI|DO|FR|SA|SO) /;
+// Notices printed like an entry but with the balance alone: a changed transfer limit, and the
+// overdraft interest rates.
+const NOTICE = new RegExp(
+  String.raw`(?:MO|DI|MI|DO|FR|SA|SO) (?:(?:Auftrag zur )?Änderung des (?:Tages|Betrags)limits|SOLLZINSSÄTZE:) .*?(${AMOUNT})$`,
+);
 
 // Where the current account's transactions begin. The statement lists the current accounts first, and
 // each account's transactions under a heading with its number.
@@ -127,7 +133,7 @@ const IBAN = /(IBAN:? ?)?\b(DE\d{20}|LU\d{2}[A-Z0-9]{16}|NL\d{2}[A-Z]{4}\d{10})\
 function details(lines: string[], from: number): string[] {
   const found: string[] = [];
   for (let i = from; i < lines.length && found.length < 2; i++) {
-    if (ACCOUNT_ENTRY.test(lines[i]) || END_OF_DETAILS.test(lines[i])) break;
+    if (ACCOUNT_DATE.test(lines[i]) || END_OF_DETAILS.test(lines[i])) break;
     const line = lines[i].replace(/^[0-9VXR] /, '');
     if (!REFERENCE.test(line)) found.push(line.replace(IBAN, '').trim());
   }
@@ -163,9 +169,16 @@ const account: BankProfile = {
         return rows;
       }
       const found = ACCOUNT_ENTRY.exec(lines[i]);
-      check(found !== null || !ACCOUNT_DATE.test(lines[i]), 'an entry is in an unknown layout');
-      if (!found) continue;
+      if (!found) {
+        // Only a known notice, with the balance as it stands, is passed over. Any other line with one
+        // amount may be a booking that lost a column.
+        const stated = NOTICE.exec(lines[i])?.[1];
+        check(!ACCOUNT_DATE.test(lines[i]) || (stated !== undefined && cents(stated) === balance), 'an entry is in an unknown layout');
+        continue;
+      }
       const [, day, month, kind, amount, after] = found;
+      // A card hold: announced here with its amount, and booked for real by a later entry.
+      if (kind.startsWith('RESERV. BETRAG') && cents(after) === balance) continue;
       // The statement has one column each for money out and in; the balance tells which it was.
       const change = cents(after) - balance;
       check(Math.abs(change) === cents(amount), 'a balance does not follow from the one before');
