@@ -23,7 +23,7 @@ export function DeadLetterList({ onClose }: { onClose(): void }) {
   };
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-fg/50 p-4">
+    <div className="fixed inset-0 z-40 flex items-center justify-center bg-scrim/50 p-4">
       <div role="dialog" aria-modal="true" aria-label="Sync status" className="max-h-full w-full max-w-sm overflow-auto rounded-lg bg-surface p-4">
         <p className="text-muted">{waiting} waiting to be sent.</p>
         <ul>

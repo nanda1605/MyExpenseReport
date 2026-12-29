@@ -184,6 +184,43 @@ A new version is downloaded in the background while the app is open with a conne
 | 8 | Entry reaches the Sheet (US-1) | Add an expense on a phone. It is in the Sheet within 3 seconds and on the calendar | |
 | 9 | Offline (US-5) | Switch on airplane mode, close the installed app completely and start it again, then add an expense: it shows as "pending sync". Reconnect. The app asks you to **sign in again**, because it started without a connection; sign in. The row then appears in the Sheet | |
 
+## 6. Offline and first load (task 5.6)
+
+### Automatic check
+
+`npm --prefix web run test:pwa` builds the app, serves it and drives Chrome through it, with stand-ins
+for Google and the server. The workflow runs it on every push. It fails if:
+
+- the script loaded at the start is over 250 KB gzipped, or pdf.js or Recharts is part of it;
+- a file under `assets/` is not precached, so would be missing offline;
+- with the server stopped and Chrome offline, the app does not open on the cached month without a sign-in
+  wall, cannot queue two entries, or cannot load the report chart, the PDF export or the PDF import;
+- after reconnecting and signing in, the two entries do not each reach the server exactly once.
+
+### Measured on 2026-12-30
+
+Lighthouse 13, mobile, its default simulated slow 4G (150 ms round trip, 1.6 Mbit/s, CPU 4x slower),
+three runs each, of the sign-in screen (what a first visit loads):
+
+| build | content shown (LCP) | fully interactive | downloaded |
+|---|---|---|---|
+| this version, served from a computer | 1.0 s | 3.3 to 3.8 s | 270 KiB |
+| the then published, older version, on GitHub Pages | 0.9 to 1.5 s | 3.5 to 4.1 s | 320 KiB |
+
+The target of under 3 s is met for content on screen. The time to interactive is above it. Script at
+the start: 94 KB gzipped.
+
+### Check on a phone
+
+Publish first, then open the app once online and close it fully, **twice**, so the new version takes over.
+
+| # | Check | How | Result |
+|---|---|---|---|
+| 10 | Cached month offline | Online, open this month and last month in the calendar. Airplane mode, force-close, reopen: no sign-in wall, both months show | |
+| 11 | Two queued entries | Still offline, add two expenses: the header shows "2 pending sync" | |
+| 12 | Sync once | Reconnect, sign in again under **Other**. The badge clears and each entry is in the Sheet once | |
+| 13 | Screens offline | Offline, the report chart shows and **Other → Import** opens | |
+
 ## Run it on your computer
 
 Copy `web/.env.example` to `web/.env.local`, fill in the same two values, then:

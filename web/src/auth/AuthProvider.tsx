@@ -312,7 +312,7 @@ export function AuthProvider({ children, ...props }: AuthProviderProps & { child
       <GoogleButtonContext.Provider value={renderGoogleButton}>
         {children}
         {question && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-fg/50 p-4">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/50 p-4">
             <div role="alertdialog" aria-modal="true" aria-labelledby="discard-text" className="max-w-sm rounded-lg bg-surface p-4">
               <p id="discard-text">
                 {question.count} unsynced {question.count === 1 ? 'entry' : 'entries'} will be lost. Cancel and sync first to keep

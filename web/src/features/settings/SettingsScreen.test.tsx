@@ -147,3 +147,14 @@ it('stays busy when the screen is left and opened again during a save', async ()
   await answer();
   await waitFor(() => expect(save()).toBeEnabled());
 });
+
+it('switches the theme at once, also before the settings have loaded', async () => {
+  open(server(), { status: 'expired' });
+  expect(await screen.findByRole('radio', { name: 'System' })).toBeChecked();
+  await userEvent.click(screen.getByRole('radio', { name: 'Dark' }));
+  expect(document.documentElement).toHaveClass('dark');
+  expect(localStorage.getItem('theme')).toBe('dark');
+  await userEvent.click(screen.getByRole('radio', { name: 'Light' }));
+  expect(document.documentElement).not.toHaveClass('dark');
+  localStorage.clear();
+});

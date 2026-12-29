@@ -13,6 +13,9 @@ import { DataProvider } from './data/DataProvider';
 import { createOfflineQueue, idbStore } from './data/offlineQueue';
 import { createAppQueryClient, onSentToCache, persistCache } from './data/queryClient';
 import './index.css';
+import { initTheme } from './ui/theme';
+
+initTheme();
 
 const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 const url = import.meta.env.VITE_GAS_URL;

@@ -87,7 +87,8 @@ export function CalendarScreen() {
           Search
         </Link>
       </div>
-      <div className="flex items-center gap-1">
+      {/* Wider than the page: four buttons leave a long month name little room on a small phone. */}
+      <div className="-mx-3 flex items-center gap-1">
         {step(-12, 'Previous year', '«')}
         {step(-1, 'Previous month', '‹')}
         <h2 className="flex-1 text-center text-xl font-semibold">{monthTitle.format(parseLocalDate(`${month}-01`))}</h2>
@@ -111,7 +112,8 @@ export function CalendarScreen() {
           {refused}
         </p>
       )}
-      <table ref={grid} className="w-full table-fixed border-collapse">
+      {/* To the edges of the screen: inside the page's padding a day is under 44 px wide on a small phone. */}
+      <table ref={grid} className="-mx-4 w-[calc(100%+2rem)] table-fixed border-collapse">
         <thead>
           <tr>
             {WEEKDAYS.map((name) => (
@@ -128,7 +130,7 @@ export function CalendarScreen() {
                 const number = Number(date.slice(8));
                 if (!inMonth) {
                   return (
-                    <td key={date} className="border border-muted/30 p-0.5 text-center align-top text-sm text-muted/50">
+                    <td key={date} className="border border-muted/30 p-0.5 text-center align-top text-sm text-muted">
                       {number}
                     </td>
                   );
@@ -154,8 +156,8 @@ export function CalendarScreen() {
                       >
                         {number}
                       </span>
-                      {expense > 0 && <span className="tabular-nums text-expense">{signed(-expense)}</span>}
-                      {income > 0 && <span className="tabular-nums text-income">{signed(income)}</span>}
+                      {expense > 0 && <span className="max-w-full tabular-nums text-expense [overflow-wrap:anywhere]">{signed(-expense)}</span>}
+                      {income > 0 && <span className="max-w-full tabular-nums text-income [overflow-wrap:anywhere]">{signed(income)}</span>}
                     </button>
                   </td>
                 );

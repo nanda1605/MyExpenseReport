@@ -7,7 +7,7 @@ export default {
   theme: {
     extend: {
       colors: Object.fromEntries(
-        ['bg', 'fg', 'surface', 'expense', 'income', 'accent', 'muted'].map((n) => [n, token(n)]),
+        ['bg', 'fg', 'surface', 'expense', 'income', 'accent', 'muted', 'scrim'].map((n) => [n, token(n)]),
       ),
     },
   },

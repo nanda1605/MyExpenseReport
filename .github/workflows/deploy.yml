@@ -29,6 +29,8 @@ jobs:
       - run: npm --prefix web ci
       - run: npm --prefix gas ci
       - run: npm --prefix web test -- --run
+      - run: npm --prefix web run test:layout -- --run
+      - run: npm --prefix web run test:pwa
       - run: npm --prefix gas test -- --run
       - run: npm --prefix web run lint
 

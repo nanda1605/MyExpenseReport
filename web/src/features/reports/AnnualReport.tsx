@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../auth/useAuth';
 import { useData } from '../../data/useData';
@@ -18,6 +18,7 @@ import { CategoryMonthTable } from './CategoryMonthTable';
 import { ChartBoundary } from './ChartBoundary';
 import { incomeAndExpense, monthsBetween, trendOf } from './months';
 import { type Filters, ReportFilters } from './ReportFilters';
+import { ExportReport } from './ExportReport';
 import { describeCategory, namedShares, slicesOf } from './shares';
 import { typeFrom } from './types';
 import { TypeTabs } from './TypeTabs';
@@ -71,6 +72,7 @@ export function AnnualReport() {
   const { data, complete, error } = useRangeTransactions(from, to);
   // The row to return to.
   const [opened, setOpened] = useState<string | null>(null);
+  const chart = useRef<HTMLDivElement>(null);
 
   // Only a whole period is shown: the months that did load must not pass for all of it.
   const shown = complete
@@ -200,11 +202,29 @@ export function AnnualReport() {
       <TypeTabs value={type.value} onChange={(value) => change({ type: value })} />
       {shown && years.length === 0 && <p className="text-muted">{type.none} in this period.</p>}
       {slices.length > 0 && (
-        <ChartBoundary>
-          <Suspense fallback={<div className="h-[200px]" />}>
-            <DonutChart slices={slices} />
-          </Suspense>
-        </ChartBoundary>
+        <div ref={chart}>
+          <ChartBoundary>
+            <Suspense fallback={<div className="h-[200px]" />}>
+              <DonutChart slices={slices} />
+            </Suspense>
+          </ChartBoundary>
+        </div>
+      )}
+      {shares.length > 0 && (
+        <ExportReport
+          name={`report-${ranged ? `${from}_${to}` : year}-${type.value}`}
+          title={[
+            period,
+            type.label,
+            filters.only && describeCategory(categories, filters.only).name,
+            filter !== 'everyone' && memberLabel(filter),
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+          shares={shares}
+          categories={categories}
+          chart={chart}
+        />
       )}
       {shares.length > 0 && (
         <CategoryList

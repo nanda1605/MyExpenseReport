@@ -111,12 +111,14 @@ export function useMonthTransactions(yyyyMm: string) {
   return { ...query, data };
 }
 
-export function useRangeTransactions(from: string, to: string) {
+// Nothing is requested while not `enabled`.
+export function useRangeTransactions(from: string, to: string, enabled = true) {
   const listQuery = useListQuery();
   const months = monthsIn(from, to);
-  const queries = months
+  const ranges = months
     ? months.map((month) => listQuery(monthRange(month).from, monthRange(month).to))
     : [listQuery(from, to)];
+  const queries = ranges.map((query) => ({ ...query, enabled: query.enabled && enabled }));
   const result = useQueries({
     queries,
     combine: (results) => ({

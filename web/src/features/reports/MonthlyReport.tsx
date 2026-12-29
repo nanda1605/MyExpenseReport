@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../auth/useAuth';
 import { useData } from '../../data/useData';
@@ -14,6 +14,7 @@ import { useMonthSummary } from '../calendar/useMonthSummary';
 import { CategoryDrillDown } from './CategoryDrillDown';
 import { CategoryList } from './CategoryList';
 import { ChartBoundary } from './ChartBoundary';
+import { ExportReport } from './ExportReport';
 import { describeCategory, namedShares, slicesOf } from './shares';
 import { typeFrom } from './types';
 import { TypeTabs } from './TypeTabs';
@@ -57,6 +58,7 @@ export function MonthlyReport() {
   const { data: categories } = useCategories();
   const shown = data && filterByMember(data, filter, user?.email ?? '');
   const summary = useMonthSummary(month, shown);
+  const chart = useRef<HTMLDivElement>(null);
 
   const shares = namedShares(shown ?? [], type.value, categories);
   const title = monthTitle.format(parseLocalDate(`${month}-01`));
@@ -128,11 +130,22 @@ export function MonthlyReport() {
       {status}
       {data && shares.length === 0 && <p className="text-muted">{type.none} this month.</p>}
       {slices.length > 0 && (
-        <ChartBoundary>
-          <Suspense fallback={<div className="h-[200px]" />}>
-            <DonutChart slices={slices} />
-          </Suspense>
-        </ChartBoundary>
+        <div ref={chart}>
+          <ChartBoundary>
+            <Suspense fallback={<div className="h-[200px]" />}>
+              <DonutChart slices={slices} />
+            </Suspense>
+          </ChartBoundary>
+        </div>
+      )}
+      {shares.length > 0 && (
+        <ExportReport
+          name={`report-${month}-${type.value}`}
+          title={[title, type.label, filter !== 'everyone' && memberLabel(filter)].filter(Boolean).join(' · ')}
+          shares={shares}
+          categories={categories}
+          chart={chart}
+        />
       )}
       {shares.length > 0 && (
         <CategoryList

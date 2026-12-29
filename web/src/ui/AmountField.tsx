@@ -43,7 +43,7 @@ export function AmountField({ label, value, onChange, className, prefix, inline 
             inputMode="decimal"
             value={value}
             onChange={(event) => onChange(event.target.value)}
-            className="min-w-0 flex-1 bg-transparent"
+            className="min-h-11 min-w-0 flex-1 bg-transparent"
           />
         </div>
         <button

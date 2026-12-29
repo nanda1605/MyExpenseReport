@@ -1,3 +1,4 @@
+import { fileURLToPath, URL } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -9,6 +10,10 @@ const base = process.env.VITE_BASE ?? '/'
 // https://vite.dev/config/
 export default defineConfig({
   base,
+  // jsPDF's optional libraries: unused here, and they would be downloaded and kept on every phone.
+  resolve: {
+    alias: [{ find: /^(html2canvas|canvg|dompurify)$/, replacement: fileURLToPath(new URL('./src/pwa/unused.ts', import.meta.url)) }],
+  },
   plugins: [
     react(),
     VitePWA({

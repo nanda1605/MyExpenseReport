@@ -31,7 +31,7 @@ export function EditTransactionSheet({ transaction, returnTo, onSave, onDelete, 
   const [note, setNote] = useState(transaction.note);
   const [category, setCategory] = useState<string | null>(transaction.category);
   const [confirming, setConfirming] = useState<boolean>(); // undefined until first asked
-  const dialog = useModalFocus<HTMLFormElement>(returnTo);
+  const dialog = useModalFocus<HTMLDivElement>(returnTo);
 
   useEffect(() => {
     const close = (event: KeyboardEvent) => event.key === 'Escape' && onClose();
@@ -56,67 +56,68 @@ export function EditTransactionSheet({ transaction, returnTo, onSave, onDelete, 
   };
 
   return (
-    <div className="fixed inset-0 z-30 flex items-end justify-center bg-fg/50">
-      <form
+    <div className="fixed inset-0 z-30 flex items-end justify-center bg-scrim/50">
+      <div
         ref={dialog}
         role="dialog"
         aria-modal="true"
         aria-label="Edit entry"
-        onSubmit={submit}
-        className="flex max-h-[90dvh] w-full max-w-md flex-col gap-3 overflow-y-auto rounded-t-lg bg-surface p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]"
+        className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-lg bg-surface p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]"
       >
-        <div role="group" aria-label="Type" className="grid grid-cols-2 gap-1 rounded-lg bg-bg p-1">
-          {TYPES.map(({ value, label }) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={type === value}
-              onClick={() => {
-                if (value === type) return;
-                setType(value);
-                // A category belongs to one type.
-                setCategory(value === transaction.type ? transaction.category : null);
-              }}
-              className="min-h-11 rounded aria-pressed:bg-accent aria-pressed:font-semibold aria-pressed:text-surface"
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <label className="flex flex-col gap-1">
-          <span>Date</span>
-          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={FIELD} />
-        </label>
-        <AmountField label="Amount (€)" value={amount} onChange={setAmount} className="bg-bg" />
-        <label className="flex flex-col gap-1">
-          <span>Note</span>
-          <input type="text" maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} className={FIELD} />
-        </label>
-        <CategoryGrid type={type} selected={category} onSelect={setCategory} />
-        {confirming ? (
-          <div key="confirm" className="flex flex-wrap items-center gap-2">
-            <p className="w-full">Delete this entry?</p>
-            <button type="button" autoFocus onClick={() => setConfirming(false)} className={BUTTON}>
-              Keep
-            </button>
-            <button type="button" onClick={onDelete} className={`${BUTTON} bg-expense text-surface`}>
-              Yes, delete
-            </button>
+        <form onSubmit={submit} className="flex flex-col gap-3">
+          <div role="group" aria-label="Type" className="grid grid-cols-2 gap-1 rounded-lg bg-bg p-1">
+            {TYPES.map(({ value, label }) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={type === value}
+                onClick={() => {
+                  if (value === type) return;
+                  setType(value);
+                  // A category belongs to one type.
+                  setCategory(value === transaction.type ? transaction.category : null);
+                }}
+                className="min-h-11 rounded aria-pressed:bg-accent aria-pressed:font-semibold aria-pressed:text-surface"
+              >
+                {label}
+              </button>
+            ))}
           </div>
-        ) : (
-          <div key="actions" className="flex gap-2">
-            <button type="button" autoFocus={confirming === false} onClick={() => setConfirming(true)} className={`${BUTTON} text-expense`}>
-              Delete
-            </button>
-            <button type="button" onClick={onClose} className={BUTTON}>
-              Cancel
-            </button>
-            <button type="submit" disabled={!complete} className={`${BUTTON} bg-accent text-surface disabled:opacity-50`}>
-              Save
-            </button>
-          </div>
-        )}
-      </form>
+          <label className="flex flex-col gap-1">
+            <span>Date</span>
+            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={FIELD} />
+          </label>
+          <AmountField label="Amount (€)" value={amount} onChange={setAmount} className="bg-bg" />
+          <label className="flex flex-col gap-1">
+            <span>Note</span>
+            <input type="text" maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} className={FIELD} />
+          </label>
+          <CategoryGrid type={type} selected={category} onSelect={setCategory} />
+          {confirming ? (
+            <div key="confirm" className="flex flex-wrap items-center gap-2">
+              <p className="w-full">Delete this entry?</p>
+              <button type="button" autoFocus onClick={() => setConfirming(false)} className={BUTTON}>
+                Keep
+              </button>
+              <button type="button" onClick={onDelete} className={`${BUTTON} bg-expense text-surface`}>
+                Yes, delete
+              </button>
+            </div>
+          ) : (
+            <div key="actions" className="flex gap-2">
+              <button type="button" autoFocus={confirming === false} onClick={() => setConfirming(true)} className={`${BUTTON} text-expense`}>
+                Delete
+              </button>
+              <button type="button" onClick={onClose} className={BUTTON}>
+                Cancel
+              </button>
+              <button type="submit" disabled={!complete} className={`${BUTTON} bg-accent text-surface disabled:opacity-50`}>
+                Save
+              </button>
+            </div>
+          )}
+        </form>
+      </div>
     </div>
   );
 }

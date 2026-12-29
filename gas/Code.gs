@@ -44,6 +44,7 @@ function getHandlers_() {
         imports: Imports.makeImportHandlers,
         balance: Balance.makeBalanceHandlers,
         users: Users.makeUserHandlers,
+        budgets: Budgets.makeBudgetHandlers,
       },
     });
   }

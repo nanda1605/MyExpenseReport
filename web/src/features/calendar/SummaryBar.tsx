@@ -26,9 +26,9 @@ export function SummaryBar({ summary, totalLabel, noBalances }: Props) {
       {figures.map(({ key, label, colour }, i) => {
         const cents = summary[key];
         return (
-          <div key={key} className={`flex flex-col rounded bg-surface p-1 ${i < 3 ? 'col-span-2' : 'col-span-3'}`}>
+          <div key={key} className={`flex min-w-0 flex-col rounded bg-surface p-1 ${i < 3 ? 'col-span-2' : 'col-span-3'}`}>
             <dt className="text-xs text-muted">{(key === 'total' && totalLabel) || label}</dt>
-            <dd className={`font-semibold tabular-nums ${colour ?? ''}`}>{cents === undefined ? '—' : formatEUR(cents)}</dd>
+            <dd className={`font-semibold tabular-nums [overflow-wrap:anywhere] ${colour ?? ''}`}>{cents === undefined ? '—' : formatEUR(cents)}</dd>
           </div>
         );
       })}

@@ -1,5 +1,6 @@
 node_modules
 dist
+dist-check
 .clasp.json
 .env
 .env.local

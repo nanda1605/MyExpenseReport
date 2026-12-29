@@ -5,6 +5,7 @@ import { useData } from '../../data/useData';
 import { useSaveSettings, useSettings } from '../../data/useReferenceData';
 import type { Settings } from '../../domain/types';
 import { formatAmount, parseLocaleAmount } from '../../lib/money';
+import { setThemePreference, type ThemePreference, themePreference } from '../../ui/theme';
 
 const WEEK_STARTS = { 1: 'Monday' };
 
@@ -80,6 +81,37 @@ function SettingsForm({ settings }: { settings: Settings }) {
   );
 }
 
+const THEMES: { value: ThemePreference; label: string }[] = [
+  { value: 'system', label: 'System' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+];
+
+// Of this device, not of the family: saved at once, and needs no connection.
+function Appearance() {
+  const [theme, setTheme] = useState(themePreference);
+  return (
+    <fieldset className="mt-4 flex flex-wrap gap-x-6">
+      <legend className="text-muted">Appearance on this device</legend>
+      {THEMES.map(({ value, label }) => (
+        <label key={value} className="flex min-h-11 items-center gap-2">
+          <input
+            type="radio"
+            name="theme"
+            className="size-5"
+            checked={theme === value}
+            onChange={() => {
+              setTheme(value);
+              setThemePreference(value);
+            }}
+          />
+          {label}
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
 export function SettingsScreen() {
   const { data, error } = useSettings();
   const { ready } = useData();
@@ -98,6 +130,7 @@ export function SettingsScreen() {
           {ready ? 'Loading…' : 'Connect to load the settings.'}
         </p>
       )}
+      <Appearance />
     </>
   );
 }

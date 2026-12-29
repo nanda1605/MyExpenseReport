@@ -1,24 +1,19 @@
 import { lazy, Suspense } from 'react';
 import { Route, Routes, useSearchParams } from 'react-router-dom';
+import { BudgetScreen } from '../features/budget/BudgetScreen';
 import { CalendarScreen } from '../features/calendar/CalendarScreen';
+import { SearchScreen } from '../features/calendar/SearchScreen';
 import { ImportHistory } from '../features/import/ImportHistory';
 import { InputForm } from '../features/input/InputForm';
 import { ChartBoundary as LoadBoundary } from '../features/reports/ChartBoundary';
 import { CategoryManager } from '../features/settings/CategoryManager';
 import { ReportScreen } from '../features/reports/ReportScreen';
 import { OtherMenu } from '../features/settings/OtherMenu';
+import { ExportScreen } from '../features/settings/ExportScreen';
 import { RulesScreen } from '../features/settings/RulesScreen';
 import { SettingsScreen } from '../features/settings/SettingsScreen';
 import { UsersScreen } from '../features/settings/UsersScreen';
 import { AppShell } from './AppShell';
-
-// Stands in for a screen until its task replaces it.
-const Stub = ({ title }: { title: string }) => (
-  <>
-    <h1 className="text-2xl font-semibold">{title}</h1>
-    <p className="text-muted">Coming soon.</p>
-  </>
-);
 
 // ?date=YYYY-MM-DD comes from the calendar's "+". A change of it starts the form afresh.
 function InputRoute() {
@@ -51,9 +46,9 @@ export function AppRoutes() {
       <Route element={<AppShell />}>
         <Route index element={<InputRoute />} />
         <Route path="calendar" element={<CalendarScreen />} />
-        <Route path="calendar/search" element={<Stub title="Search" />} />
+        <Route path="calendar/search" element={<SearchScreen />} />
         <Route path="report" element={<ReportScreen />} />
-        <Route path="budget" element={<Stub title="Budget" />} />
+        <Route path="budget" element={<BudgetScreen />} />
         <Route path="other" element={<OtherMenu />} />
         <Route path="other/import" element={<ImportRoute />} />
         <Route path="other/import/history" element={<ImportHistory />} />
@@ -61,7 +56,7 @@ export function AppRoutes() {
         <Route path="other/rules" element={<RulesScreen />} />
         <Route path="other/settings" element={<SettingsScreen />} />
         <Route path="other/users" element={<UsersScreen />} />
-        <Route path="other/export" element={<Stub title="Export" />} />
+        <Route path="other/export" element={<ExportScreen />} />
       </Route>
     </Routes>
   );
