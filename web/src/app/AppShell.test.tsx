@@ -38,7 +38,7 @@ it('shows five tabs after the Google button, and switches between them', async (
   await screen.findByRole('button', { name: 'Sign in with Google' });
   fakes.tap(fakeToken());
   const input = await screen.findByRole('link', { name: 'Input' });
-  expect(within(screen.getByRole('navigation')).getAllByRole('link').map((link) => link.textContent)).toEqual(['Input', 'Calendar', 'Report', 'Budget', 'Other']);
+  expect(within(screen.getByRole('navigation')).getAllByRole('link').map((link) => link.textContent)).toEqual(['Input', 'Calendar', 'Report', 'Shares', 'Other']);
   expect(input).toHaveAttribute('aria-current', 'page');
 
   await userEvent.click(screen.getByRole('link', { name: 'Calendar' }));
@@ -74,7 +74,7 @@ it('keeps signing out under Other only', async () => {
   await screen.findByRole('button', { name: 'Sign in with Google' });
   fakes.tap(fakeToken());
   await screen.findByRole('link', { name: 'Input' });
-  for (const name of ['Input', 'Calendar', 'Report', 'Budget']) {
+  for (const name of ['Input', 'Calendar', 'Report', 'Shares']) {
     await userEvent.click(screen.getByRole('link', { name }));
     expect(screen.queryByRole('button', { name: /sign (in|out)/i })).not.toBeInTheDocument();
   }

@@ -20,7 +20,7 @@ const contrast = (a: number[], b: number[]) => {
 
 // Text colour on background, as the components pair them.
 const PAIRS = [
-  ...['fg', 'muted', 'accent', 'expense', 'income'].flatMap((text) => [
+  ...['fg', 'muted', 'accent', 'expense', 'income', 'gain'].flatMap((text) => [
     [text, 'bg'],
     [text, 'surface'],
   ]),

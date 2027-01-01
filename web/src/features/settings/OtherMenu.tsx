@@ -3,6 +3,7 @@ import { GoogleButton } from '../../auth/GoogleButton';
 import { useAuth } from '../../auth/useAuth';
 
 const ENTRIES = [
+  { to: 'budget', label: 'Budget' },
   { to: 'import', label: 'Import' },
   { to: 'categories', label: 'Categories' },
   { to: 'rules', label: 'Rules' },

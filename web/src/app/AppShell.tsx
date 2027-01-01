@@ -9,7 +9,7 @@ const TABS: { to: string; label: string; icon: TabIconName }[] = [
   { to: '/', label: 'Input', icon: 'input' },
   { to: '/calendar', label: 'Calendar', icon: 'calendar' },
   { to: '/report', label: 'Report', icon: 'report' },
-  { to: '/budget', label: 'Budget', icon: 'budget' },
+  { to: '/shares', label: 'Shares', icon: 'shares' },
   { to: '/other', label: 'Other', icon: 'other' },
 ];
 

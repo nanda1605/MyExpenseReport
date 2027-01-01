@@ -8,7 +8,9 @@ import { createAppQueryClient, onSentToCache } from '../data/queryClient';
 import { partner1 } from './auth';
 import { memoryStore } from './data';
 
-export function dataFakes(handler: (action: string, payload: never) => unknown = () => []) {
+const empty = (action: string) => (action === 'listShares' ? { securities: [], trades: [] } : []);
+
+export function dataFakes(handler: (action: string, payload: never) => unknown = empty) {
   const call = vi.fn(async (action: string, payload?: unknown) => handler(action, payload as never));
   const api = { call: call as <T>(action: string, payload?: unknown) => Promise<T> };
   const onAuthError = vi.fn();

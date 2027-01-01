@@ -45,6 +45,7 @@ function getHandlers_() {
         balance: Balance.makeBalanceHandlers,
         users: Users.makeUserHandlers,
         budgets: Budgets.makeBudgetHandlers,
+        shares: Shares.makeShareHandlers,
       },
     });
   }
@@ -55,7 +56,7 @@ function getHandlers_() {
 // happens before the caller has signed in.
 function lazyRepo_() {
   const repo = {};
-  for (const method of ['readColumns', 'readRows', 'append', 'updateRow', 'updateRows', 'updateColumn', 'findRowById']) {
+  for (const method of ['readColumns', 'readRows', 'append', 'updateRow', 'updateRows', 'updateColumn', 'findRowById', 'setFormula']) {
     repo[method] = (...args) => getRepo_()[method](...args);
   }
   return repo;

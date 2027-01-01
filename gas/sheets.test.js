@@ -26,12 +26,14 @@ const ROWS = {
   Imports: ['batch-1', 'march.csv', '2026-04-02T18:00:00.000Z', 'owner@example.com', 110, 10, 'active', '', 'h0001e5'],
   Users: ['owner@example.com', 'Owner', 'owner', '#0f766e', true],
   Settings: ['EUR', 'de-DE', 1, 0, ''],
+  Securities: ['share-1', 'Sample ETF', 'etf', 'AMS:TEST', 'EUR', '', 118.25, false],
+  ShareTrades: ['trade-1', '2026-03-01', 'share-1', 'buy', 0.689, 101.57, 0.99, 70, 'Partner 1', 'owner@example.com', '2026-03-01T09:15:00.000Z', '2026-03-01T09:15:00.000Z', false],
 };
 
 describe('HEADERS', () => {
-  it('has the seven tabs, with the spec columns', () => {
+  it('has the nine tabs, with the spec columns', () => {
     expect(Object.keys(Sheets.HEADERS)).toEqual([
-      'Transactions', 'Categories', 'Budgets', 'Rules', 'Imports', 'Users', 'Settings',
+      'Transactions', 'Categories', 'Budgets', 'Rules', 'Imports', 'Users', 'Settings', 'Securities', 'ShareTrades',
     ]);
     expect(Sheets.HEADERS.Transactions).toEqual([
       'id', 'date', 'type', 'amount', 'category', 'note', 'account', 'source', 'createdBy', 'createdByName',

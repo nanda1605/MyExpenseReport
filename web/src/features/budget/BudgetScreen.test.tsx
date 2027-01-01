@@ -46,7 +46,7 @@ function open(budgets: Budget[] = [], fail?: ApiError, held?: Promise<void>) {
     return [];
   });
   renderData(
-    <MemoryRouter initialEntries={['/budget']}>
+    <MemoryRouter initialEntries={['/other/budget']}>
       <AppRoutes />
     </MemoryRouter>,
     fakes,
@@ -152,7 +152,8 @@ it('takes no other change until a save has settled', async () => {
   // Also after leaving the screen and coming back.
   await userEvent.click(screen.getByRole('link', { name: /Calendar/ }));
   await userEvent.click(screen.getByRole('link', { name: /Report/ }));
-  await userEvent.click(screen.getByRole('link', { name: /Budget/ }));
+  await userEvent.click(screen.getByRole('link', { name: 'Other' }));
+  await userEvent.click(screen.getByRole('link', { name: 'Budget' }));
   await waitFor(() => expect(row('Food')).toBeInTheDocument());
   locked();
 

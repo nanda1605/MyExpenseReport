@@ -7,6 +7,8 @@ const Sheets = (() => {
   //   instant  ISO date-time text; a Date cell is read back with toISOString()
   //   cents    decimal number in the Sheet, integer cents in the object (key gets a Cents suffix)
   //   int      number
+  //   decimal  number with fractions, such as a share quantity
+  //   quote    a price a formula fills in: a number above 0, or null whatever else the cell says
   //   bool     TRUE/FALSE; only true, 'TRUE' and 'true' read as true
   const SCHEMA = {
     Transactions: [
@@ -29,6 +31,15 @@ const Sheets = (() => {
     Settings: [
       ['currency', 'text'], ['locale', 'text'], ['weekStart', 'int'], ['openingBalanceCents', 'int'],
       ['importProfiles', 'text'],
+    ],
+    Securities: [
+      ['id', 'text'], ['name', 'text'], ['type', 'text'], ['ticker', 'text'], ['currency', 'text'],
+      ['manualPrice', 'decimal'], ['quote', 'quote'], ['deleted', 'bool'],
+    ],
+    ShareTrades: [
+      ['id', 'text'], ['date', 'date'], ['securityId', 'text'], ['kind', 'text'], ['quantity', 'decimal'],
+      ['price', 'decimal'], ['fee', 'cents'], ['total', 'cents'], ['account', 'text'], ['createdBy', 'text'],
+      ['createdAt', 'instant'], ['updatedAt', 'instant'], ['deleted', 'bool'],
     ],
   };
 
@@ -78,6 +89,11 @@ const Sheets = (() => {
         const cents = Math.round(n * 100);
         return cents === 0 ? 0 : cents;
       }
+      case 'decimal':
+        return readNumber(tab, col, cell);
+      case 'quote':
+        // "#N/A" and "Loading..." mean no price, and must not fail the whole read.
+        return typeof cell === 'number' && Number.isFinite(cell) && cell > 0 ? cell : null;
       case 'instant':
         return isDate(cell) ? cell.toISOString() : cell === null || cell === undefined ? '' : String(cell);
       default: // text, date
@@ -95,6 +111,8 @@ const Sheets = (() => {
         if (!Number.isSafeInteger(value)) throw new Error(`${tab}.${col.key} must be integer cents`);
         return value / 100;
       case 'int':
+      case 'decimal':
+      case 'quote':
         if (!Number.isFinite(value)) throw new Error(`${tab}.${col.key} must be a number`);
         return value;
       default:
@@ -294,7 +312,15 @@ const Sheets = (() => {
       store.write(tab, first, col + 1, cells, formulas);
     }
 
-    return { readColumns, readRows, append, updateRow, updateRows, updateColumn, findRowById };
+    // Enters a formula into one cell. Every other write stores its text as typed.
+    function setFormula(tab, rowIndex, header, formula) {
+      const col = columns(tab).findIndex((c) => c.header === header);
+      if (col < 0) throw new Error(`Unknown column ${tab}.${header}`);
+      checkRow(tab, rowIndex, lastDataRow(tab));
+      store.write(tab, rowIndex, col + 1, [['']], [[formula]]);
+    }
+
+    return { readColumns, readRows, append, updateRow, updateRows, updateColumn, findRowById, setFormula };
   }
 
   return { HEADERS, textColumns, toBool, rowToObject, objectToRow, findUserByEmail, seedData, makeRepo };

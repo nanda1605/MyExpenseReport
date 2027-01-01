@@ -19,7 +19,7 @@ function open(path: string, user = partner1) {
 
 const otherTab = () => screen.getByRole('link', { name: 'Other' });
 
-it.each(['Import', 'Categories', 'Rules', 'Settings', 'Users', 'Export'])('leads from the menu to %s', async (name) => {
+it.each(['Budget', 'Import', 'Categories', 'Rules', 'Settings', 'Users', 'Export'])('leads from the menu to %s', async (name) => {
   open('/other');
   await userEvent.click(await screen.findByRole('link', { name }));
   // Import is loaded when first opened.
@@ -38,7 +38,7 @@ it.each([
   ['/calendar', 'Calendar'],
   ['/calendar/search', 'Search'],
   ['/report', 'Report'],
-  ['/budget', 'Budget'],
+  ['/other/budget', 'Budget'],
 ])('has a screen at %s', async (path, name) => {
   open(path);
   expect(await screen.findByRole('heading', { name })).toBeInTheDocument();

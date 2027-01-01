@@ -13,10 +13,11 @@ function memoryRepo() {
         .map((r) => r.slice(col - 1, col - 1 + numCols)),
     // The arrays hold plain values only.
     formulas: (tab, row, col, numRows, numCols) => Array.from({ length: numRows }, () => Array(numCols).fill('')),
-    write: (tab, row, col, values) =>
+    // A formula is kept as its text, in place of the value.
+    write: (tab, row, col, values, formulas) =>
       values.forEach((v, i) => {
         const next = [...(rows(tab)[row - 1 + i] ?? [])];
-        next.splice(col - 1, v.length, ...v);
+        next.splice(col - 1, v.length, ...v.map((value, j) => formulas?.[i][j] || value));
         rows(tab)[row - 1 + i] = next;
       }),
   };
@@ -47,7 +48,7 @@ function lockedRepo() {
     if (!state.held) throw new Error(`${method} without the lock`);
     return repo[method](...args);
   };
-  return { repo: { ...repo, append: guarded('append'), updateRow: guarded('updateRow'), updateRows: guarded('updateRows'), updateColumn: guarded('updateColumn') }, seed: repo.append, stored, store, lock, log, state };
+  return { repo: { ...repo, append: guarded('append'), updateRow: guarded('updateRow'), updateRows: guarded('updateRows'), updateColumn: guarded('updateColumn'), setFormula: guarded('setFormula') }, seed: repo.append, stored, store, lock, log, state };
 }
 
 const thrownCode = (fn) => {

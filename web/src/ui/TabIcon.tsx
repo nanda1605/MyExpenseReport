@@ -3,7 +3,7 @@ const PATHS = {
   input: 'M12 5v14M5 12h14M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Z',
   calendar: 'M4 6h16v15H4ZM4 10h16M8 3v5M16 3v5',
   report: 'M5 20v-8M12 20V4M19 20v-11M3 20h18',
-  budget: 'M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h12M17 13.5h.01',
+  shares: 'M3 17l6-6 4 4 8-8M15 7h6v6',
   other: 'M4 6h16M4 12h16M4 18h16',
 };
 

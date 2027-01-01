@@ -221,6 +221,18 @@ Publish first, then open the app once online and close it fully, **twice**, so t
 | 12 | Sync once | Reconnect, sign in again under **Other**. The badge clears and each entry is in the Sheet once | |
 | 13 | Screens offline | Offline, the report chart shows and **Other → Import** opens | |
 
+## 7. Add Shares to an existing Sheet
+
+The server goes first: the new app calls actions the old one does not have.
+
+1. In `gas/`, run `npx @google/clasp push`.
+2. In the Apps Script editor, run **seedSheet**. It adds the **Securities** and **ShareTrades** tabs and leaves the data in the others as it is.
+3. Update the deployment: `npx @google/clasp deploy -i <Deployment ID>`.
+4. Publish the app (section 5).
+5. In the app, open **Shares → Input → + New share**. Prices come from `GOOGLEFINANCE`, which fills the `quote` column of **Securities**. A new price can take a moment: press **Refresh** on Portfolio.
+
+Do not type in the `quote` column. Saving the share in the app rewrites its formula.
+
 ## Run it on your computer
 
 Copy `web/.env.example` to `web/.env.local`, fill in the same two values, then:

@@ -3,7 +3,7 @@
 const { loadAppsScript, FakeSpreadsheet } = require('./test/appsScript.js');
 const { Sheets } = require('./sheets.js');
 
-const TABS = ['Transactions', 'Categories', 'Budgets', 'Rules', 'Imports', 'Users', 'Settings'];
+const TABS = ['Transactions', 'Categories', 'Budgets', 'Rules', 'Imports', 'Users', 'Settings', 'Securities', 'ShareTrades'];
 
 describe('seedSheet', () => {
   it('creates the seven tabs with a frozen header row and removes the empty default sheet', () => {

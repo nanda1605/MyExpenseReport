@@ -20,6 +20,10 @@ const DATA: Record<string, unknown> = {
   getBudgets: [{ category: 'food', month: 'default', amountCents: 20000 }],
   listRules: [{ id: 'r1', pattern: 'lidl', category: 'food', order: 0, isRegex: false }],
   listImports: [{ batchId: 'b1', filename: 'a.csv', importedAt: `${today}T10:00:00.000Z`, importedBy: partner1.email, rowCount: 2, skippedDuplicates: 0, status: 'active' }],
+  listShares: {
+    securities: [{ id: 's1', name: 'Sample ETF', type: 'etf', ticker: 'AMS:TEST', currency: 'EUR', manualPrice: null, quote: 25 }],
+    trades: [{ id: 't1', date: today, securityId: 's1', kind: 'buy', quantity: 10, price: 20, feeCents: 99, totalCents: 20099, account: 'Partner 1', createdAt: `${today}T10:00:00.000Z` }],
+  },
   listUsers: [person],
   listAllUsers: [person],
 };
@@ -60,7 +64,10 @@ it.each([
   ['/calendar/search?q=lidl', 'Search'],
   ['/report', 'Report'],
   ['/report?view=annual', 'Report'],
-  ['/budget', 'Budget'],
+  ['/other/budget', 'Budget'],
+  ['/shares', 'Shares'],
+  ['/shares/input', 'Shares'],
+  ['/shares/share', 'New share'],
   ['/other', 'Other'],
   ['/other/settings', 'Settings'],
   ['/other/categories', 'Categories'],
