@@ -22,14 +22,14 @@ describe('saveSecurity', () => {
   it('writes the price formula for the ticker', () => {
     const { handlers, quoteCell } = setup();
     handlers.saveSecurity(security());
-    expect(quoteCell()).toBe('=IFERROR(GOOGLEFINANCE("AMS:TEST"), "")');
+    expect(quoteCell()).toBe('=IFERROR(GOOGLEFINANCE("AMS:TEST"))');
   });
 
   it('converts a USD price, and keeps one row on a second save', () => {
     const { handlers, quoteCell, stored } = setup();
     handlers.saveSecurity(security());
     handlers.saveSecurity(security({ ticker: 'LON:TEST', currency: 'USD' }));
-    expect(quoteCell()).toBe('=IFERROR(GOOGLEFINANCE("LON:TEST")*GOOGLEFINANCE("CURRENCY:USDEUR"), "")');
+    expect(quoteCell()).toBe('=IFERROR(GOOGLEFINANCE("LON:TEST")*GOOGLEFINANCE("CURRENCY:USDEUR"))');
     expect(stored('Securities')).toHaveLength(1);
   });
 

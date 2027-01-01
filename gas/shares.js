@@ -30,11 +30,12 @@ const Shares = (() => {
     return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
   }
 
-  // The price in EUR, filled in by Sheets. Empty when there is none.
+  // The price in EUR, filled in by Sheets. Empty when there is none. No formula here may take a
+  // second argument: a Sheet with a decimal comma separates them with ";", and shows #ERROR! for ",".
   function quoteFormula(ticker, currency) {
     if (ticker === '') return '';
     const rate = currency === 'EUR' ? '' : `*GOOGLEFINANCE("CURRENCY:${currency}EUR")`;
-    return `=IFERROR(GOOGLEFINANCE("${ticker}")${rate}, "")`;
+    return `=IFERROR(GOOGLEFINANCE("${ticker}")${rate})`;
   }
 
   // Whether no sale takes more than is held at that date. Of one day, the purchases come first.
